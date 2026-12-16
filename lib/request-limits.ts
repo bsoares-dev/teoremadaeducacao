@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { getSupabaseAdmin } from "./supabaseAdmin";
 import { privateJson } from "./http";
 
-export type RequestAction = "LIBRARY_READ" | "PDF_DOWNLOAD" | "CART_READ" | "CART_WRITE" | "ORDER_CREATE" | "PRODUCT_UPLOAD";
+export type RequestAction = "LIBRARY_READ" | "PDF_DOWNLOAD" | "CART_READ" | "CART_WRITE" | "ORDER_CREATE" | "PRODUCT_UPLOAD" | "EXAM_UNLOCK" | "EXAM_DOWNLOAD";
 const resultSchema = z.object({ allowed: z.boolean(), retryAfterSeconds: z.number().int().min(0).max(900) }).strict();
 export class RequestLimitError extends Error {
   constructor(public retryAfterSeconds: number) { super("Muitas solicitações. Aguarde antes de tentar novamente."); }

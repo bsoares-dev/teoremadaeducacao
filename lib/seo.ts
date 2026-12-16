@@ -6,7 +6,7 @@ export const SITE_NAME = "Teorema da Educação";
 export const PUBLIC_PATHS = ["/", "/materiais"] as const;
 
 type IndexingEnvironment = Readonly<{ NODE_ENV?: string; VERCEL_ENV?: string }>;
-type PublicPagePath = typeof PUBLIC_PATHS[number] | `/materiais?page=${number}`;
+type PublicPagePath = typeof PUBLIC_PATHS[number] | `/materiais?page=${number}` | "/provas" | `/provas?${string}` | `/provas/${string}`;
 
 export function searchIndexingEnabled(env: IndexingEnvironment = process.env): boolean {
   return env.NODE_ENV === "production" &&

@@ -67,3 +67,60 @@ export function examsEnabled(env: { TEOREMA_EXAMS_ENABLED?: string; VERCEL_ENV?:
   if (value === "false") return false;
   return value === "true" || environment !== "production";
 }
+
+// ---- Public page (/provas) ----
+export const EXAMS_PAGE_SIZE = 12;
+const filterText = z.string().trim().max(80).optional().transform(v => v || undefined);
+// Filters come from the URL; unknown keys are ignored by the page, invalid values are dropped.
+export const examFiltersSchema = z.object({
+  disciplina: filterText, serie: filterText, banca: filterText,
+  ano: z.string().regex(/^\d{4}$/).optional().catch(undefined),
+  page: z.string().optional(),
+});
+export type ExamFilters = { disciplina?: string; serie?: string; banca?: string; ano?: string; page?: string };
+export function parseExamFilters(raw: Record<string, string | string[] | undefined>): ExamFilters {
+  const first = (v: string | string[] | undefined) => Array.isArray(v) ? v[0] : v;
+  const parsed = examFiltersSchema.safeParse({ disciplina: first(raw.disciplina), serie: first(raw.serie), banca: first(raw.banca), ano: first(raw.ano), page: first(raw.page) });
+  return parsed.success ? parsed.data : {};
+}
+// Builds /provas?... keeping only the filters in use; page 1 is implicit.
+export function examsHref(filters: Omit<ExamFilters, "page">, page = 1) {
+  const params = new URLSearchParams();
+  for (const key of ["disciplina", "serie", "banca", "ano"] as const) if (filters[key]) params.set(key, String(filters[key]));
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/provas?${query}` : "/provas";
+}
+// Only covers stored by the admin flow are rendered; anything else falls back to the placeholder.
+export function publicExamCover(value: string | null, projectUrl: string | undefined): string | null {
+  if (!value || !projectUrl) return null;
+  try {
+    const url = new URL(value), project = new URL(projectUrl);
+    return url.protocol === "https:" && url.origin === project.origin && !url.username && !url.password && !url.search && !url.hash &&
+      /^\/storage\/v1\/object\/public\/teorema-covers\/exams\/[\da-f-]{36}\/[\da-f-]{36}\.webp$/.test(url.pathname) ? url.href : null;
+  } catch { return null; }
+}
+
+// ---- Unlock flow ----
+export const unlockStartSchema = z.object({}).strict();
+export const unlockStartResult = z.object({ nonce: id, expiresAt: z.string(), minSeconds: z.number().int().min(0).max(60) }).strict();
+export const AD_OUTCOMES = ["GRANTED", "NO_FILL"] as const;
+export type AdOutcome = typeof AD_OUTCOMES[number];
+export const unlockCompleteSchema = z.object({ nonce: id, outcome: z.enum(AD_OUTCOMES) }).strict();
+export const unlockCompleteResult = z.object({ fileId: id, bucket: z.literal(EXAM_BUCKET), objectKey: z.string().regex(/^exams\/[\da-f-]{36}\/[\da-f-]{36}\.pdf$/),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/), sizeBytes: z.number().int().positive(), fileName: z.string().regex(/^[a-z0-9-]+\.pdf$/) }).strict();
+export const DOWNLOAD_URL_SECONDS = 60;
+
+// Maps RPC failures to what the student sees. Nothing internal is echoed.
+export function unlockErrorFor(error: { code?: string; message?: string } | null): { status: number; message: string } | null {
+  if (!error) return null;
+  const message = error.message || "";
+  if (message.includes("Confirmed account")) return { status: 403, message: "Confirme seu e-mail antes de baixar provas." };
+  if (message.includes("Exam not available")) return { status: 404, message: "Esta prova não está mais disponível." };
+  if (message.includes("Unlock not found")) return { status: 404, message: "Liberação não encontrada. Comece o download de novo." };
+  if (message.includes("Unlock already used")) return { status: 409, message: "Este anúncio já liberou um download. Para baixar de novo, assista a outro anúncio." };
+  if (message.includes("Unlock expired")) return { status: 409, message: "A liberação expirou. Comece o download de novo." };
+  if (message.includes("Unlock too early")) return { status: 409, message: "Aguarde o anúncio terminar antes de baixar." };
+  if (error.code === "22023") return { status: 400, message: "Dados da solicitação inválidos." };
+  return { status: 503, message: "Não foi possível liberar o download agora. Tente novamente." };
+}

@@ -1,0 +1,27 @@
+.exams-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; margin: 0 0 32px; padding: 20px; border: 1px solid #d9d3c8; background: #fffdfa; }
+.exams-filters label { display: grid; gap: 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #536574; }
+.exams-filters select { min-height: 44px; padding: 0 10px; border: 1px solid #cfc7b9; background: #fff; color: #0f2840; font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; }
+.exams-filters .exams-filter-actions { display: flex; gap: 12px; align-items: center; }
+.exams-filters button { min-height: 44px; padding: 0 18px; border: 1px solid #0f2840; background: #0f2840; color: #f7f5f0; font: inherit; cursor: pointer; }
+.exams-filters a { color: #0f2840; text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
+.exams-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.exam-meta { margin: 0 0 12px; color: #93846c; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.exam-card-link { color: inherit; text-decoration: none; }
+.exam-detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 64px); align-items: start; padding: clamp(3rem, 8vw, 6rem) 0; max-width: 1180px; margin: 0 auto; }
+.exam-detail h1 { margin: .5rem 0 1.25rem; font-family: var(--font-playfair, "Playfair Display"), Georgia, serif; font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 400; line-height: 1.05; letter-spacing: -.03em; }
+.exam-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin: 0 0 28px; }
+.exam-detail dt { color: #536574; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.exam-detail dd { margin: 0; }
+.exam-download { display: grid; gap: 10px; max-width: 420px; }
+.exam-download-note { margin: 0; color: #536574; font-size: 14px; line-height: 1.6; }
+.exam-download-error { margin: 0; color: #8a2f1d; font-size: 14px; line-height: 1.6; }
+.exam-ad-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(15, 40, 64, .55); }
+.exam-ad-dialog { width: min(440px, 100%); display: grid; gap: 14px; padding: 28px; background: #fffdfa; border: 1px solid #d9d3c8; box-shadow: 0 24px 60px #0f284040; text-align: center; }
+.exam-ad-dialog:focus { outline: none; }
+.exam-ad-dialog h2 { margin: 0; font-family: var(--font-playfair, "Playfair Display"), Georgia, serif; font-size: 28px; font-weight: 500; }
+.exam-ad-dialog p { margin: 0; line-height: 1.6; }
+.exam-ad-placeholder { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #0f2840; color: #e4ddcf; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.exam-ad-skip { border: 0; background: transparent; color: #536574; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; min-height: 44px; }
+.exam-back { display: inline-block; margin-bottom: 1rem; color: #0f2840; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 761px) and (max-width: 1050px) { .exams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .exams-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .exams-grid, .exams-filters, .exam-detail { grid-template-columns: 1fr; } }
