@@ -9,11 +9,12 @@ const loadingTab = () => <p role="status">Carregando...</p>;
 const ProductsManager = dynamic(() => import("./products-manager"), { loading: loadingTab });
 const CommerceManager = dynamic(() => import("./commerce-manager"), { loading: loadingTab });
 const PdfLicenseManager = dynamic(() => import("./pdf-license-manager"), { loading: loadingTab });
+const ExamsManager = dynamic(() => import("./exams-manager"), { loading: loadingTab });
 
 type Profile = { id: string; email: string; cpf: string | null; phone: string | null; created_at: string };
 
-type Tab = "users" | "products" | "commerce" | "licenses";
-export default function AdminDashboard({ actorId, commerceEnabled }: { actorId: string; commerceEnabled: boolean }) {
+type Tab = "users" | "products" | "exams" | "commerce" | "licenses";
+export default function AdminDashboard({ actorId, commerceEnabled, examsEnabled = false }: { actorId: string; commerceEnabled: boolean; examsEnabled?: boolean }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("users");
   const [page, setPage] = useState(1);
@@ -54,16 +55,17 @@ export default function AdminDashboard({ actorId, commerceEnabled }: { actorId: 
       <nav aria-label="Administração">
         <button disabled={commerceBusy} className={tab === "users" ? "active" : ""} aria-current={tab === "users" ? "page" : undefined} onClick={() => changeTab("users")}>Usuários</button>
         <button disabled={commerceBusy} className={tab === "products" ? "active" : ""} aria-current={tab === "products" ? "page" : undefined} onClick={() => changeTab("products")}>Produtos</button>
+        {examsEnabled && <button disabled={commerceBusy} className={tab === "exams" ? "active" : ""} aria-current={tab === "exams" ? "page" : undefined} onClick={() => changeTab("exams")}>Provas</button>}
         {commerceEnabled && <button disabled={commerceBusy} className={tab === "commerce" ? "active" : ""} aria-current={tab === "commerce" ? "page" : undefined} onClick={() => changeTab("commerce")}>Pedidos e acessos</button>}
         {commerceEnabled && <button disabled={commerceBusy} className={tab === "licenses" ? "active" : ""} aria-current={tab === "licenses" ? "page" : undefined} onClick={() => changeTab("licenses")}>Licenças de PDFs</button>}
       </nav>
       <Link href="/perfil">Meu perfil</Link><Link href="/materiais">Ver catálogo</Link><LogoutButton />
     </aside>
     <section className="dashboard-content" aria-busy={loading}>
-      <p className="eyebrow">{tab === "users" ? "Contas" : tab === "products" ? "Catálogo" : tab === "licenses" ? "Distribuição protegida" : "Atendimento e liberações"}</p>
-      <h2>{tab === "users" ? "Usuários" : tab === "products" ? "Produtos" : tab === "licenses" ? "Licenças de PDFs" : "Pedidos e acessos"}</h2>
-      <p className="dashboard-description">{tab === "users" ? "Contas cadastradas na plataforma." : tab === "products" ? "Prepare rascunhos, valide seus PDFs e escolha quando cada material entra no catálogo." : tab === "licenses" ? "Acompanhe os downloads autorizados e controle cada licença sem alterar a compra original." : "Confira o pedido salvo, confirme o pagamento e acompanhe os acessos dos clientes."}</p>
-      {tab === "licenses" ? <PdfLicenseManager actorId={actorId} onBusyChange={setCommerceBusy} /> : tab === "commerce" ? <CommerceManager actorId={actorId} onBusyChange={setCommerceBusy} /> : tab === "products" ? <ProductsManager /> : <>
+      <p className="eyebrow">{tab === "users" ? "Contas" : tab === "products" ? "Catálogo" : tab === "exams" ? "Download com anúncio" : tab === "licenses" ? "Distribuição protegida" : "Atendimento e liberações"}</p>
+      <h2>{tab === "users" ? "Usuários" : tab === "products" ? "Produtos" : tab === "exams" ? "Provas" : tab === "licenses" ? "Licenças de PDFs" : "Pedidos e acessos"}</h2>
+      <p className="dashboard-description">{tab === "users" ? "Contas cadastradas na plataforma." : tab === "products" ? "Prepare rascunhos, valide seus PDFs e escolha quando cada material entra no catálogo." : tab === "exams" ? "Provas gratuitas: o aluno logado baixa o PDF depois de assistir a um anúncio. Publicar libera para todos; não há liberação manual." : tab === "licenses" ? "Acompanhe os downloads autorizados e controle cada licença sem alterar a compra original." : "Confira o pedido salvo, confirme o pagamento e acompanhe os acessos dos clientes."}</p>
+      {tab === "licenses" ? <PdfLicenseManager actorId={actorId} onBusyChange={setCommerceBusy} /> : tab === "commerce" ? <CommerceManager actorId={actorId} onBusyChange={setCommerceBusy} /> : tab === "products" ? <ProductsManager /> : tab === "exams" ? <ExamsManager /> : <>
       {error && <div className="account-notice error" role="alert"><p>{error}</p><button onClick={() => setRevision(v => v + 1)}>Atualizar lista</button></div>}
       {loading ? <p role="status">Carregando...</p> : !error && <>
         <div className="dashboard-table-wrap"><table>
