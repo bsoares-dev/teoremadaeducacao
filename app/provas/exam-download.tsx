@@ -19,7 +19,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export default function ExamDownload({ examId, slug, title, signedIn, ad }: { examId: string; slug: string; title: string; signedIn: boolean; ad: AdConfig }) {
+export default function ExamDownload({ examId, slug, title, signedIn, ad, nonce }: { examId: string; slug: string; title: string; signedIn: boolean; ad: AdConfig; nonce?: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [seconds, setSeconds] = useState(SIMULATED_AD_SECONDS);
@@ -51,7 +51,7 @@ export default function ExamDownload({ examId, slug, title, signedIn, ad }: { ex
   async function showAd(): Promise<AdResult> {
     if (ad.mode === "unavailable") return "NO_FILL";
     if (ad.mode === "simulated-no-fill") { await new Promise(resolve => setTimeout(resolve, 1500)); return "NO_FILL"; }
-    if (ad.mode === "gpt" && ad.adUnit) return runRewardedAd(ad.adUnit, offer);
+    if (ad.mode === "gpt" && ad.adUnit) return runRewardedAd(ad.adUnit, offer, 10000, nonce);
     if (!(await offer())) return "CLOSED";
     return new Promise(resolve => { countdown.current = resolve; });
   }
@@ -90,6 +90,8 @@ export default function ExamDownload({ examId, slug, title, signedIn, ad }: { ex
     <p className="exam-download-note" role="status">{phase === "done" ? "Download iniciado. Para baixar de novo, assista a outro anúncio."
       : phase === "downloading" ? "Preparando seu PDF..." : "Assista a um anúncio rápido para liberar o download."}</p>
     {error ? <p className="exam-download-error" role="alert">{error}</p> : null}
+    {ad.mode === "gpt" ? <p className="exam-download-privacy">Ao clicar em Baixar PDF, o anúncio é exibido pelo Google, que pode usar cookies.
+      Saiba mais na <Link href="/privacidade#anuncios">Política de Privacidade</Link>.</p> : null}
     {phase === "offer" || phase === "playing" ? <div className="exam-ad-backdrop">
       <div className="exam-ad-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-ad-title" tabIndex={-1} ref={dialog}
         onKeyDown={event => { if (event.key === "Escape" && phase === "offer") decide(false); }}>

@@ -64,3 +64,16 @@ Essa abertura é o custo de exibir anúncios e fica restrita às páginas de pro
 - Ainda não foi possível ver o anúncio de teste rodando: o Preview não tem a chave de serviço do Supabase (o botão
   responde erro antes de pedir o anúncio) e o ambiente de trabalho não alcança o Google. O teste completo é local
   (`npm run dev`) ou em Production após a ativação.
+
+## Atualização de 17/12/2026: carregamento sob clique e política de privacidade
+
+- O `gpt.js` deixou de carregar com a página: ele é injetado só quando o aluno logado clica em **Baixar PDF**, com o
+  nonce da requisição. Até esse clique, nenhuma página do site faz contato com o Google.
+- Ao lado do botão, um aviso curto diz que o anúncio é exibido pelo Google, que pode usar cookies, com link para a
+  seção de anúncios da política.
+- Nova página pública **`/privacidade`** (Política de Privacidade, LGPD): controlador e contato, dados coletados com
+  finalidade e base legal, cookies, anúncios do Google, operadores (Supabase, Vercel, Resend, Google, WhatsApp),
+  transferência internacional, retenção, segurança, direitos do titular e histórico de versões. Link no rodapé da
+  página inicial, de `/materiais`, de `/provas` e da página de cada prova, e aviso no cadastro.
+- Faltam na política, por não constarem do projeto: razão social ou nome do responsável legal, CNPJ ou CPF do
+  controlador e um e-mail para pedidos de titulares. O texto não substitui revisão jurídica.

@@ -108,13 +108,45 @@ test("only exam pages get the nonce policy; every other page keeps the static al
   assert.ok(!/https:;|frame-src https/.test(Object.fromEntries(securityHeaders(env).map(h => [h.key, h.value]))["Content-Security-Policy"]));
 });
 
-test("gpt.js loads only on exam pages, only for signed-in students and with the request nonce", async () => {
+test("gpt.js loads only when a signed-in student clicks Baixar PDF on an exam page, with the request nonce", async () => {
   const page = await readFile("app/provas/[slug]/page.tsx", "utf8");
-  assert.match(page, /user && ad\.mode === "gpt" \? <Script src=\{GPT_SCRIPT_URL\} strategy="afterInteractive" nonce=\{nonce\}/);
+  assert.match(page, /nonce=\{nonce\}/);
+  assert.doesNotMatch(page, /<Script|GPT_SCRIPT_URL/);
+  const button = await readFile("app/provas/exam-download.tsx", "utf8");
+  assert.match(button, /runRewardedAd\(ad\.adUnit, offer, 10000, nonce\)/);
+  assert.match(button, /if \(!signedIn\) return/);
+  assert.match(button, /Saiba mais na <Link href="\/privacidade#anuncios">/);
   for (const file of ["app/layout.tsx", "app/provas/page.tsx", "app/materiais/page.tsx", "app/page.tsx"]) {
     assert.doesNotMatch(await readFile(file, "utf8"), /gpt\.js|GPT_SCRIPT_URL|googletag/, file);
   }
   const proxy = await readFile("proxy.ts", "utf8");
   assert.match(proxy, /EXAM_PAGE_PATTERN\.test\(request\.nextUrl\.pathname\)/);
   assert.match(proxy, /crypto\.randomUUID\(\)/);
+});
+
+test("gpt.js is injected once, with the page nonce", async () => {
+  const { loadGpt } = await import("../lib/gpt-rewarded");
+  const added: { src: string; nonce: string; async: boolean }[] = [];
+  (globalThis as unknown as { document: unknown }).document = {
+    querySelector: (selector: string) => added.find(s => selector.includes(s.src)) || null,
+    createElement: () => ({ src: "", nonce: "", async: false }),
+    head: { appendChild: (script: { src: string; nonce: string; async: boolean }) => added.push(script) },
+  };
+  try {
+    loadGpt("bm9uY2UtdmFsb3ItdGVzdGU="); loadGpt("bm9uY2UtdmFsb3ItdGVzdGU=");
+    assert.equal(added.length, 1);
+    assert.equal(added[0].src, "https://securepubads.g.doubleclick.net/tag/js/gpt.js");
+    assert.equal(added[0].nonce, "bm9uY2UtdmFsb3ItdGVzdGU="); assert.equal(added[0].async, true);
+  } finally { delete (globalThis as unknown as { document?: unknown }).document; }
+});
+
+test("privacy policy is public, linked from every public footer and the signup, and names every data processor", async () => {
+  const policy = await readFile("app/privacidade/page.tsx", "utf8");
+  for (const name of ["Supabase", "Vercel", "Resend", "Google Ad Manager", "WhatsApp", "art. 18", "ANPD", "CPF", "myadcenter.google.com"]) assert.ok(policy.includes(name), name);
+  const home = await readFile("app/home-content.tsx", "utf8");
+  const whatsapp = /whatsappNumber = "(\d+)"/.exec(home)?.[1];
+  assert.ok(whatsapp && policy.includes(`wa.me/${whatsapp}`), "same WhatsApp as the home page");
+  for (const file of ["app/home-content.tsx", "app/materiais/page.tsx", "app/provas/page.tsx", "app/provas/[slug]/page.tsx", "app/cadastro/page.tsx"]) {
+    assert.match(await readFile(file, "utf8"), /href="\/privacidade"/, file);
+  }
 });

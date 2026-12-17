@@ -103,6 +103,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
       <footer className="materials-footer">
         <span>© 2026 Teorema da Educação</span>
         <span>Feito com propósito.</span>
+        <Link href="/privacidade">Política de Privacidade</Link>
         <Link href="/">Voltar ao início <ArrowUp className="ui-icon" size={14} aria-hidden="true" /></Link>
       </footer>
     </main>

@@ -1,4 +1,4 @@
-import type { AdResult } from "./rewarded-ad";
+import { GPT_SCRIPT_URL, type AdResult } from "./rewarded-ad";
 
 // Minimal typing of the Google Publisher Tag surface used here.
 type Slot = { addService(service: PubAds): Slot };
@@ -14,15 +14,26 @@ type GoogleTag = {
 };
 declare global { interface Window { googletag?: GoogleTag } }
 
+// gpt.js is injected only when the student starts a download, never on page load: no contact with
+// Google before that click. The page's nonce authorizes it under the exam pages' strict CSP.
+export function loadGpt(nonce?: string) {
+  if (document.querySelector(`script[src="${GPT_SCRIPT_URL}"]`)) return;
+  const script = document.createElement("script");
+  script.src = GPT_SCRIPT_URL; script.async = true;
+  if (nonce) script.nonce = nonce;
+  document.head.appendChild(script);
+}
+
 /**
  * Requests one rewarded ad and resolves once:
  * GRANTED (reward granted, then closed) · CLOSED (declined or closed early) · NO_FILL (no ad, unsupported page,
  * script blocked or no answer within `readyTimeoutMs`). `offer` shows our own "watch an ad?" prompt when an ad is ready.
  * There is no server-side verification for web rewarded ads; the server applies its own soft checks.
  */
-export function runRewardedAd(adUnit: string, offer: () => Promise<boolean>, readyTimeoutMs = 10000): Promise<AdResult> {
+export function runRewardedAd(adUnit: string, offer: () => Promise<boolean>, readyTimeoutMs = 10000, nonce?: string): Promise<AdResult> {
   return new Promise(resolve => {
     const tag = (window.googletag = window.googletag || ({ cmd: [] } as unknown as GoogleTag));
+    if (typeof document !== "undefined") loadGpt(nonce);
     const listeners: [string, Listener][] = [];
     let slot: Slot | null = null, granted = false, done = false;
     const finish = (result: AdResult) => {

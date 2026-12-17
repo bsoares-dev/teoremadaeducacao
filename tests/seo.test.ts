@@ -19,6 +19,7 @@ test("sitemap contains only real public pages on the canonical HTTPS domain", ()
   assert.deepEqual(publicSitemap(production), [
     { url: "https://www.teoremadaeducacao.com.br/" },
     { url: "https://www.teoremadaeducacao.com.br/materiais" },
+    { url: "https://www.teoremadaeducacao.com.br/privacidade" },
   ]);
   for (const path of PUBLIC_PATHS) {
     assert.ok(existsSync(join(process.cwd(), "app", path, "page.tsx")));

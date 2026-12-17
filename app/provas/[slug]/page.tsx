@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Script from "next/script";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,7 +7,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import { getAuth } from "@/lib/auth";
 import { examsEnabled } from "@/lib/exams-contract";
 import { getPublishedExam } from "@/lib/exams-public";
-import { rewardedAdConfig, GPT_SCRIPT_URL } from "@/lib/rewarded-ad";
+import { rewardedAdConfig } from "@/lib/rewarded-ad";
 import ExamCover from "../exam-cover";
 import ExamDownload from "../exam-download";
 import "../../materiais/catalog.css";
@@ -32,7 +31,7 @@ export default async function ExamPage({ params, searchParams }: Props) {
   const { user } = await getAuth();
   // ?anuncio=sem-estoque|simulado are test switches honored only outside Production.
   const ad = rewardedAdConfig(process.env, (await searchParams).anuncio);
-  // gpt.js loads only for signed-in students, with this request's nonce (see proxy.ts).
+  // gpt.js is loaded by the button on click, with this request's nonce (see proxy.ts and lib/gpt-rewarded.ts).
   const nonce = (await headers()).get("x-nonce") || undefined;
   const details = [["Disciplina", exam.subject], ["Ano/série", exam.grade], ["Banca", exam.board], ["Ano da prova", exam.exam_year ? String(exam.exam_year) : null]]
     .filter((row): row is [string, string] => Boolean(row[1]));
@@ -51,14 +50,14 @@ export default async function ExamPage({ params, searchParams }: Props) {
         <h1>{exam.title}</h1>
         {details.length ? <dl>{details.map(([label, value]) => <div key={label} style={{ display: "contents" }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : null}
         {exam.description ? <p className="catalog-description">{exam.description}</p> : null}
-        <ExamDownload examId={exam.id} slug={exam.slug} title={exam.title} signedIn={Boolean(user)} ad={ad} />
-        {user && ad.mode === "gpt" ? <Script src={GPT_SCRIPT_URL} strategy="afterInteractive" nonce={nonce} /> : null}
+        <ExamDownload examId={exam.id} slug={exam.slug} title={exam.title} signedIn={Boolean(user)} ad={ad} nonce={nonce} />
       </div>
     </article>
 
     <footer className="materials-footer">
       <span>© 2026 Teorema da Educação</span>
       <span>Feito com propósito.</span>
+      <Link href="/privacidade">Política de Privacidade</Link>
       <Link href="/">Voltar ao início <ArrowUp className="ui-icon" size={14} aria-hidden="true" /></Link>
     </footer>
   </main>;

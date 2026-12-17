@@ -25,3 +25,5 @@
 .exam-back { display: inline-block; margin-bottom: 1rem; color: #0f2840; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 761px) and (max-width: 1050px) { .exams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .exams-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .exams-grid, .exams-filters, .exam-detail { grid-template-columns: 1fr; } }
+.exam-download-privacy { margin: 0; color: #6b7a86; font-size: 12.5px; line-height: 1.55; }
+.exam-download-privacy a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
