@@ -60,6 +60,8 @@ Migrações `20261005004458_teorema_pdf_orders_access.sql`, `20261005004940_teor
 
 [Etapa 3 — página](docs/PROVAS-ETAPA-3-PAGINA.md): `/provas` com filtros, `/provas/[slug]` e desbloqueio de uso único com anúncio simulado (`/api/exams/[id]/unlock` e `/download`, link assinado de 60 s). Mesma flag; nada muda em Production.
 
+[Etapa 4 — anúncio](docs/PROVAS-ETAPA-4-ANUNCIO.md): anúncio recompensado do Google (GPT) no lugar da simulação, bloco de teste fora de Production, `TEOREMA_REWARDED_AD_UNIT` para o bloco real, e CSP com nonce só em `/provas/<endereço>`.
+
 ## Testes de banco
 
 [Etapa 9](docs/ETAPA-9-HOMOLOGACAO.md): hardening administrativo por UUID, headers/noindex, dependências corrigidas e limites persistentes. Migração `20261008024344_teorema_request_limits` aplicada/verificada sem alterar os dados existentes. `supabase/verify-request-limits.sql` verifica os controles novos; ensaio real opt-in descrito no documento, sem envio WhatsApp/abertura de Production. Vercel/SMTP/manutenção PostgreSQL ainda pendentes. Etapa 10 adiada até domínio e aceite, não removida.

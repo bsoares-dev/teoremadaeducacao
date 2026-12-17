@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Script from "next/script";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
@@ -6,7 +8,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import { getAuth } from "@/lib/auth";
 import { examsEnabled } from "@/lib/exams-contract";
 import { getPublishedExam } from "@/lib/exams-public";
-import type { AdMode } from "@/lib/rewarded-ad";
+import { rewardedAdConfig, GPT_SCRIPT_URL } from "@/lib/rewarded-ad";
 import ExamCover from "../exam-cover";
 import ExamDownload from "../exam-download";
 import "../../materiais/catalog.css";
@@ -28,11 +30,10 @@ export default async function ExamPage({ params, searchParams }: Props) {
   const exam = await getPublishedExam(slug);
   if (!exam) notFound();
   const { user } = await getAuth();
-  // Test switch for the "Google had no ad" path; never honored in Production.
-  const query = await searchParams;
-  const testable = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "preview" : process.env.NODE_ENV === "development";
-  const testNoFill = testable && query.anuncio === "sem-estoque";
-  const adMode: AdMode = testNoFill ? "simulated-no-fill" : "simulated";
+  // ?anuncio=sem-estoque|simulado are test switches honored only outside Production.
+  const ad = rewardedAdConfig(process.env, (await searchParams).anuncio);
+  // gpt.js loads only for signed-in students, with this request's nonce (see proxy.ts).
+  const nonce = (await headers()).get("x-nonce") || undefined;
   const details = [["Disciplina", exam.subject], ["Ano/série", exam.grade], ["Banca", exam.board], ["Ano da prova", exam.exam_year ? String(exam.exam_year) : null]]
     .filter((row): row is [string, string] => Boolean(row[1]));
 
@@ -50,7 +51,8 @@ export default async function ExamPage({ params, searchParams }: Props) {
         <h1>{exam.title}</h1>
         {details.length ? <dl>{details.map(([label, value]) => <div key={label} style={{ display: "contents" }}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : null}
         {exam.description ? <p className="catalog-description">{exam.description}</p> : null}
-        <ExamDownload examId={exam.id} slug={exam.slug} title={exam.title} signedIn={Boolean(user)} adMode={adMode} />
+        <ExamDownload examId={exam.id} slug={exam.slug} title={exam.title} signedIn={Boolean(user)} ad={ad} />
+        {user && ad.mode === "gpt" ? <Script src={GPT_SCRIPT_URL} strategy="afterInteractive" nonce={nonce} /> : null}
       </div>
     </article>
 
