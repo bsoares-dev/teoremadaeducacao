@@ -10,6 +10,11 @@ const nextConfig = {
       hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname,
       pathname: "/storage/v1/object/public/teorema-covers/products/**",
       search: "",
+    }, {
+      protocol: "https",
+      hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname,
+      pathname: "/storage/v1/object/public/teorema-covers/exams/**",
+      search: "",
     }] : [],
   },
   serverExternalPackages: ["pdf-lib", "@pdf-lib/fontkit", "sharp"],

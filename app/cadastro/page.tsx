@@ -110,6 +110,8 @@ export default function CadastroScreen() {
             {isSubmitting ? "Cadastrando..." : "Cadastrar"}
             <ShoppingCart aria-hidden="true" size={18} strokeWidth={1.8} />
           </button>
+          <p className="register-privacy register-field-full">Ao se cadastrar, você declara que leu a{" "}
+            <Link href="/privacidade" target="_blank">Política de Privacidade</Link>, que explica como usamos seus dados.</p>
         </form>}
 
         {feedback && <p className="auth-feedback" role="alert">{feedback}</p>}

@@ -349,6 +349,7 @@ export default function HomeContent() {
         <div className="footer-bottom">
           <span>© 2026 Teorema da Educação</span>
           <span>Feito com propósito.</span>
+          <Link href="/privacidade">Política de Privacidade</Link>
           <a href="#inicio">Voltar ao topo <ArrowUp className="ui-icon" size={14} aria-hidden="true" /></a>
         </div>
       </footer>

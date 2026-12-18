@@ -794,6 +794,8 @@ h2 em {
 .register-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; }
 .register-field-full, .register-submit { grid-column: 1 / -1; }
 .register-submit svg { flex: 0 0 auto; }
+.register-privacy { margin: 0; font-size: .82rem; line-height: 1.5; color: rgba(13,51,78,.72); }
+.register-privacy a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .cart-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0f2840; color: #0f2840; }
 .cart-card { width: min(560px, 100%); padding: clamp(38px, 7vw, 72px); background: #f7f5f0; box-shadow: 0 22px 80px rgba(0, 0, 0, .28); }
 .cart-card > svg { color: var(--gold); margin-bottom: 32px; }

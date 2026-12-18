@@ -11,6 +11,7 @@ const specs = [
   { id: 'teorema-uploads', public: false, fileSizeLimit: 20971520, allowedMimeTypes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] },
   { id: 'teorema-pdfs', public: false, fileSizeLimit: 20971520, allowedMimeTypes: ['application/pdf'] },
   { id: 'teorema-covers', public: true, fileSizeLimit: 5242880, allowedMimeTypes: ['image/webp'] },
+  { id: 'teorema-provas', public: false, fileSizeLimit: 20971520, allowedMimeTypes: ['application/pdf'] },
 ];
 for (const spec of specs) {
   let { data, error } = await client.storage.getBucket(spec.id);
